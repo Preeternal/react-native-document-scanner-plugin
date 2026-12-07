@@ -2,7 +2,7 @@
 
 ---
 
-## v0.4.4 (Unreleased) — AGP 9 & React Native 0.88.1
+## v0.4.4 — AGP 9 & React Native 0.88.1
 
 ### Android / AGP
 

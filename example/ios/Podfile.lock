@@ -1,7 +1,7 @@
 PODS:
   - boost (1.84.0):
     - ReactNativeDependencies
-  - DocumentScanner (0.4.3):
+  - DocumentScanner (0.4.4):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2165,7 +2165,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   boost: 8502bfdc46e2804408af2e163049ece181009af4
-  DocumentScanner: 2e2e142051619c6513fb236fff8ec712e0a3ad1a
+  DocumentScanner: b990fd624aab0110c66fa6550608fcd4adea8865
   DoubleConversion: 501a575c40c0b50c89685762dd3e415e6bb26fb0
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4
   FBLazyVector: 07cb4c5b92110c132f2bb73b908e87f35cbe0a19
