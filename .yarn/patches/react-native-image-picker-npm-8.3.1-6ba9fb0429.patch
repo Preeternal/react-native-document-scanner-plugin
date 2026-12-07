@@ -1,13 +1,13 @@
-diff --git a/node_modules/react-native-image-picker/Package.swift b/node_modules/react-native-image-picker/Package.swift
+diff --git a/Package.swift b/Package.swift
 new file mode 100644
-index 0000000..68732a2
+index 0000000000000000000000000000000000000000..dbf91a615aa2e508e7912335914b23786a74daff
 --- /dev/null
-+++ b/node_modules/react-native-image-picker/Package.swift
++++ b/Package.swift
 @@ -0,0 +1,44 @@
 +// swift-tools-version: 6.0
 +// AUTO-SCAFFOLDED by react-native spm scaffold — safe to edit & commit via patch-package.
-+// AUTO-SCAFFOLDED-VERSION: 19
-+// Cache slot: 0.87.1/dual-flavor
++// AUTO-SCAFFOLDED-VERSION: 20
++// Cache slot: 0.88.1/dual-flavor
 +// Edit the contents below if needed and re-run `npx patch-package <dep-name>`
 +// to persist across `npm install`. To regenerate from the podspec, remove
 +// this file (or just this marker) and re-run `npx react-native spm scaffold`.
@@ -20,10 +20,10 @@ index 0000000..68732a2
 +import PackageDescription
 +
 +let package = Package(
-+    name: "ReactNativeImagePicker",
-+    platforms: [.iOS(.v15)],
++    name: "react-native-image-picker",
++    platforms: [.iOS("15.1")],
 +    products: [
-+        .library(name: "ReactNativeImagePicker", targets: ["ReactNativeImagePicker"]),
++        .library(name: "react-native-image-picker", targets: ["react-native-image-picker"]),
 +    ],
 +    dependencies: [
 +        .package(name: "ReactNative", path: "../../../../xcframeworks"),
@@ -31,7 +31,7 @@ index 0000000..68732a2
 +    ],
 +    targets: [
 +        .target(
-+            name: "ReactNativeImagePicker",
++            name: "react-native-image-picker",
 +            dependencies: [.product(name: "ReactHeaders", package: "ReactNative"), .product(name: "ReactNativeHeaders", package: "ReactNative"), .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"), .product(name: "ReactAppHeaders", package: "React-GeneratedCode")],
 +            path: ".",
 +            sources: [
@@ -41,26 +41,31 @@ index 0000000..68732a2
 +                "ios/ImagePickerUtils.mm",
 +            ],
 +            publicHeadersPath: "ios",
-+            cSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
-+            cxxSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .unsafeFlags(["-DFOLLY_NO_CONFIG", "-DFOLLY_MOBILE=1", "-DFOLLY_USE_LIBCPP=1", "-DFOLLY_CFG_NO_COROUTINES=1", "-DFOLLY_HAVE_CLOCK_GETTIME=1", "-Wno-comma", "-Wno-shorten-64-to-32", "-DRN_FABRIC_ENABLED", "-fmodules", "-fcxx-modules"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            cSettings: [.headerSearchPath("ios"), .headerSearchPath(".")],
++            cxxSettings: [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-DFOLLY_NO_CONFIG", "-DFOLLY_MOBILE=1", "-DFOLLY_USE_LIBCPP=1", "-DFOLLY_CFG_NO_COROUTINES=1", "-DFOLLY_HAVE_CLOCK_GETTIME=1", "-Wno-comma", "-Wno-shorten-64-to-32", "-DRN_FABRIC_ENABLED", "-fmodules", "-fcxx-modules"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
 +            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics"), .linkedFramework("Photos"), .linkedFramework("PhotosUI"), .linkedFramework("AVFoundation"), .linkedFramework("CoreMedia")]
 +        ),
 +    ],
 +    cxxLanguageStandard: .cxx20
 +)
-diff --git a/node_modules/react-native-image-picker/react-native-spm-prefix.h b/node_modules/react-native-image-picker/react-native-spm-prefix.h
-new file mode 100644
-index 0000000..0282a40
---- /dev/null
-+++ b/node_modules/react-native-image-picker/react-native-spm-prefix.h
-@@ -0,0 +1,10 @@
-+// AUTO-SCAFFOLDED by react-native spm scaffold — mirrors CocoaPods' default
-+// prefix header so ObjC sources that rely on an implicit Foundation/UIKit
-+// import compile under SPM (which has no prefix-header mechanism). Safe to
-+// delete + regenerate via `npx react-native spm scaffold`.
-+#ifdef __OBJC__
-+#import <Foundation/Foundation.h>
-+#if __has_include(<UIKit/UIKit.h>)
-+#import <UIKit/UIKit.h>
-+#endif
-+#endif
+diff --git a/package.json b/package.json
+index 84715fc9aa255a83e4bf2ff6ea094930abf61307..d2c43cf1a07e92001febdb7244f299180157241c 100644
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,8 @@
+ {
+   "name": "react-native-image-picker",
++  "swiftpmConfig": {
++    "name": "react-native-image-picker"
++  },
+   "version": "8.3.1",
+   "description": "A React Native module that allows you to use native UI to select media from the device library or directly from the camera",
+   "react-native": "src/index.ts",
+diff --git a/react-native-image-picker.podspec b/react-native-image-picker.podspec
+--- a/react-native-image-picker.podspec
++++ b/react-native-image-picker.podspec
+@@ -10,3 +10,3 @@ Pod::Spec.new do |s|
+   s.authors      = package['author']
+   s.homepage     = package['homepage']
+-  s.platform     = :ios, "9.0"
++  s.platform     = :ios, "15.1"

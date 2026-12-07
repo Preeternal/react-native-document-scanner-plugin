@@ -83,15 +83,15 @@ yarn add @preeternal/react-native-document-scanner-plugin
 #### CocoaPods (default)
 
 React Native still selects CocoaPods by default. This library keeps its podspec,
-so existing apps and React Native versions before 0.87 continue to install it normally:
+so existing apps and React Native versions before 0.88 continue to install it normally:
 
 ```bash
 cd ios && bundle exec pod install && cd ..
 ```
 
-#### Swift Package Manager (React Native 0.87+)
+#### Swift Package Manager (React Native 0.88+)
 
-The library also ships a self-managed `Package.swift`. React Native 0.87's
+The library also ships a self-managed `Package.swift`. React Native 0.88's
 SwiftPM app integration is experimental and opt-in; CocoaPods remains the
 default and supported production path.
 
@@ -99,7 +99,7 @@ To migrate an app once:
 
 ```bash
 cd ios
-npx react-native spm --deintegrate
+npx react-native spm deinit
 ```
 
 After a fresh clone or in CI, initialize the generated SwiftPM workspace before
@@ -107,7 +107,7 @@ building:
 
 ```bash
 cd ios
-npx react-native spm
+npx react-native spm add --yes
 ```
 
 Every other native dependency in the app must also ship a compatible

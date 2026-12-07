@@ -42,7 +42,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Run unit tests
-        run: yarn test --maxWorkers=2 --coverage
+        run: yarn test --maxWorkers=2 --coverage --watchman=false
 
   build-library:
     runs-on: ubuntu-latest
@@ -281,7 +281,7 @@ jobs:
 
       - name: Use appropriate Xcode version
         if: env.turbo_cache_hit != 1
-        uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd # v1.6.0
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
@@ -313,46 +313,13 @@ jobs:
           if-no-files-found: warn
           path: ${{ runner.temp }}/ios-build.log
 
-  build-android-rn87:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Install JDK
-        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Finalize Android SDK
-        run: |
-          /bin/bash -c "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null"
-
-      - name: Cache Gradle
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
-        with:
-          path: |
-            ~/.gradle/wrapper
-            ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-rn87-${{ hashFiles('example-spm/android/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-rn87-
-            ${{ runner.os }}-gradle-
-
-      - name: Build RN 0.87 example for Android
-        env:
-          JAVA_OPTS: "-XX:MaxHeapSize=6g"
-          ORG_GRADLE_PROJECT_DocumentScanner_analysisFeatures: all
-        run: yarn example:spm build:android
-
-  build-ios-spm-rn87:
+  build-ios-spm:
     runs-on: macos-latest
     env:
       XCODE_VERSION: latest-stable
+      RCT_REMOVE_LEGACY_ARCH: 1
+      RCT_USE_RN_DEP: 1
+      RCT_USE_PREBUILT_RNCORE: 1
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -361,7 +328,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Use appropriate Xcode version
-        uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd # v1.6.0
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
@@ -369,15 +336,39 @@ jobs:
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
           path: ~/Library/Caches/ReactNative/spm-artifacts
-          key: ${{ runner.os }}-react-native-spm-${{ hashFiles('example-spm/package.json') }}
+          key: ${{ runner.os }}-react-native-spm-${{ hashFiles('example/package.json', 'Package.swift', 'yarn.lock', '.yarn/patches/**') }}
           restore-keys: |
             ${{ runner.os }}-react-native-spm-
 
-      - name: Build RN 0.87 SwiftPM example for iOS
+      - name: Install CocoaPods before SPM conversion
+        run: |
+          cd example
+          bundle install
+          bundle exec pod repo update --verbose
+          bundle exec pod install --project-directory=ios
+
+      - name: Set up SwiftPM
+        run: |
+          cd example
+          bundle exec pod deintegrate ios/DocumentScannerExample.xcodeproj
+          npx react-native spm add --yes
+
+      - name: Build example for iOS with SwiftPM
         run: |
           set -euo pipefail
           IOS_BUILD_LOG="$RUNNER_TEMP/ios-spm-build.log"
-          if ! yarn example:spm build:ios 2>&1 | tee "$IOS_BUILD_LOG"; then
+          if ! xcodebuild \
+            -project example/ios/DocumentScannerExample.xcodeproj \
+            -scheme DocumentScannerExample \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath example/ios/build/DerivedData \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            DISABLE_MANUAL_TARGET_ORDER_BUILD_WARNING=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee "$IOS_BUILD_LOG"; then
             echo "::group::First iOS SwiftPM errors"
             grep -nE " error: |fatal error:|Command PhaseScriptExecution failed|No such file|cannot find type " \
               "$IOS_BUILD_LOG" | head -n 80 || true
@@ -385,13 +376,17 @@ jobs:
             exit 1
           fi
 
-      - name: Verify podless integration
-        run: test ! -d example-spm/ios/Pods
+      - name: Verify SwiftPM integration
+        run: |
+          test -f example/ios/DocumentScannerExample.xcodeproj/.spm-injected.json
+          test -f example/ios/ReactNativeSPM/ReactNativeSPM.xcconfig
+          test -f example/ios/ReactNativeSPM/Scripts/sync-autolinking.sh
+          test -f example/ios/ReactNativeSPM/Scripts/embed-flavored-frameworks.sh
 
       - name: Upload iOS SwiftPM build log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-spm-rn87-build-log
+          name: ios-spm-build-log
           if-no-files-found: warn
           path: ${{ runner.temp }}/ios-spm-build.log

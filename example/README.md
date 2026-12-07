@@ -58,6 +58,25 @@ bundle exec pod install
 
 After adding/updating native picker dependencies (`@react-native-documents/picker`, `react-native-image-picker`), run pod install again.
 
+### Swift Package Manager
+
+React Native 0.88 supports an alternative Swift Package Manager integration for
+the same example project. Set it up once by removing CocoaPods integration and
+adding the generated SPM files:
+
+```bash
+yarn example spm:setup
+```
+
+Build the SPM variant directly with Xcode:
+
+```bash
+yarn example build:ios:spm
+```
+
+Use `yarn example spm:update` after changing the React Native version. To return
+to CocoaPods, run `cd example/ios && npx react-native spm deinit && bundle exec pod install`.
+
 ## Android analysis feature flags
 
 `example/android/gradle.properties` sets:
