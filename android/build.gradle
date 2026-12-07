@@ -1,37 +1,31 @@
-buildscript {
-  ext.DocumentScanner = [
-    kotlinVersion: "2.0.21",
-    minSdkVersion: 24,
-    compileSdkVersion: 36
-  ]
+ext.DocumentScanner = [
+  minSdkVersion: 24,
+  compileSdkVersion: 36
+]
 
-  ext.getExtOrDefault = { prop ->
-    if (rootProject.ext.has(prop)) {
-      return rootProject.ext.get(prop)
-    }
-
-    return DocumentScanner[prop]
+ext.getExtOrDefault = { prop ->
+  if (rootProject.ext.has(prop)) {
+    return rootProject.ext.get(prop)
   }
 
-  repositories {
-    google()
-    mavenCentral()
-  }
-
-  dependencies {
-    classpath "com.android.tools.build:gradle:8.7.2"
-    // noinspection DifferentKotlinGradleVersion
-    classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${getExtOrDefault('kotlinVersion')}"
-  }
+  return DocumentScanner[prop]
 }
 
 
 apply plugin: "com.android.library"
-// AGP 9 ships built-in Kotlin support and registers the `kotlin` extension
-// itself. Applying the Kotlin plugin on top of it fails configuration with
-// "Cannot add extension with name 'kotlin'". Only apply it when nothing has
-// registered that extension yet.
-if (project.extensions.findByName('kotlin') == null) {
+// AGP 9 compiles Kotlin itself by default. AGP 8 and consumers that explicitly
+// opt out still need the legacy Kotlin Gradle plugin.
+def shouldApplyKotlinPlugin() {
+  def agpMajorVersion = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0].toInteger()
+  if (agpMajorVersion <= 8) {
+    return true
+  }
+
+  def builtInKotlin = providers.gradleProperty("android.builtInKotlin").orNull
+  return builtInKotlin != null && !builtInKotlin.toBoolean()
+}
+
+if (shouldApplyKotlinPlugin()) {
   apply plugin: "kotlin-android"
 }
 
@@ -68,10 +62,10 @@ def textPipelineEnabled = textFeatureEnabled || tablesFeatureEnabled
 android {
   namespace "com.preeternal.scanner"
 
-  compileSdkVersion getExtOrDefault("compileSdkVersion")
+  compileSdk = getExtOrDefault("compileSdkVersion")
 
   defaultConfig {
-    minSdkVersion getExtOrDefault("minSdkVersion")
+    minSdk = getExtOrDefault("minSdkVersion")
   }
 
   compileOptions {
@@ -79,18 +73,17 @@ android {
     targetCompatibility JavaVersion.VERSION_17
   }
 
-  sourceSets {
-    main {
-      if (barcodeFeatureEnabled) {
-        java.srcDirs += ["src/barcode/java"]
-      } else {
-        java.srcDirs += ["src/no-barcode/java"]
-      }
-      if (textPipelineEnabled) {
-        java.srcDirs += ["src/text/java"]
-      } else {
-        java.srcDirs += ["src/no-text/java"]
-      }
+  sourceSets.main {
+    def barcodeSourceDir = barcodeFeatureEnabled ? "src/barcode/java" : "src/no-barcode/java"
+    def textSourceDir = textPipelineEnabled ? "src/text/java" : "src/no-text/java"
+
+    // Keep Java and Kotlin source discovery in lockstep. The Kotlin block is
+    // required when AGP 9's built-in Kotlin compiler is active.
+    java {
+      srcDirs += [barcodeSourceDir, textSourceDir]
+    }
+    kotlin {
+      srcDirs += [barcodeSourceDir, textSourceDir]
     }
   }
 }

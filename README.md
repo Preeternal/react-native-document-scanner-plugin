@@ -83,32 +83,58 @@ yarn add @preeternal/react-native-document-scanner-plugin
 #### CocoaPods (default)
 
 React Native still selects CocoaPods by default. This library keeps its podspec,
-so existing apps and React Native versions before 0.87 continue to install it normally:
+so existing apps and React Native versions before 0.88 continue to install it normally:
 
 ```bash
 cd ios && bundle exec pod install && cd ..
 ```
 
-#### Swift Package Manager (React Native 0.87+)
+#### Swift Package Manager (React Native 0.88+)
 
-The library also ships a self-managed `Package.swift`. React Native 0.87's
+The library also ships a self-managed `Package.swift`. React Native 0.88's
 SwiftPM app integration is experimental and opt-in; CocoaPods remains the
 default and supported production path.
 
-To migrate an app once:
+The following commands are for an app that uses this library. For this
+repository's workspace commands, see the
+[example's Swift Package Manager instructions](./example/README.md#swift-package-manager).
+
+To switch an existing CocoaPods app to SwiftPM, start from the app root:
 
 ```bash
 cd ios
-npx react-native spm --deintegrate
+bundle exec pod deintegrate
+npx react-native spm add --yes
 ```
 
-After a fresh clone or in CI, initialize the generated SwiftPM workspace before
-building:
+This removes CocoaPods integration from the Xcode project while preserving the
+Podfile for switching back. Do not run `pod install` while using SwiftPM.
+
+After a fresh clone of an already migrated app, or after changing React Native
+or native dependencies, run from `ios` to refresh the integration before building:
 
 ```bash
-cd ios
-npx react-native spm
+npx react-native spm update --yes
 ```
+
+With React Native `0.88.1`, keep the migrated Xcode project, its
+`.spm-injected.json` marker and the generated `ios/ReactNativeSPM/` directory
+under version control in apps that use SwiftPM. `ReactNativeSPM/` contains
+required build settings and scripts; the packages under `ios/build/` are
+disposable build artifacts.
+
+To return to CocoaPods, run from the app's `ios` directory:
+
+```bash
+npx react-native spm deinit
+bundle exec pod install
+```
+
+If you previously migrated with `spm add --deintegrate`, restore the React
+Native integration in your Podfile before running `pod install`.
+
+SwiftPM builds use the `.xcodeproj`; CocoaPods builds use the `.xcworkspace`.
+The exact build/run command depends on the app.
 
 Every other native dependency in the app must also ship a compatible
 `Package.swift`, or have a reproducible manifest generated with

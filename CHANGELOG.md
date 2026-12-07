@@ -2,6 +2,20 @@
 
 ---
 
+## v0.4.4 — AGP 9 & React Native 0.88.1
+
+### Android / AGP
+
+- Added Kotlin source-set registration for optional barcode/OCR features with AGP 9 built-in Kotlin.
+- Removed hard-coded AGP/Kotlin pins from the library and enabled the modern Android DSL in the example, while preserving AGP 8 compatibility.
+
+### Template & example
+
+- Updated to the latest React Native library template with React Native `0.88.1` / React `19.3` and refreshed dependencies.
+- Replaced the separate SwiftPM example with a single example supporting both CocoaPods and Swift Package Manager, and updated CI accordingly.
+
+---
+
 ## v0.4.3 — SwiftPM setup fixes
 
 - The React Native 0.87 example now refreshes SwiftPM packages whenever you

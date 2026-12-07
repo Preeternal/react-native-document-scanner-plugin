@@ -7,28 +7,32 @@
     "ios": "react-native run-ios",
     "start": "react-native start",
     "build:android": "react-native build-android --extra-params \"--no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a\"",
-    "build:ios": "react-native build-ios --mode Debug"
+    "build:ios": "react-native build-ios --mode Debug",
+    "spm:setup": "cd ios && bundle exec pod deintegrate && npx react-native spm add --yes",
+    "spm:update": "cd ios && npx react-native spm update --yes",
+    "build:ios:spm": "yarn spm:update && xcodebuild -project ios/DocumentScannerExample.xcodeproj -scheme DocumentScannerExample -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build/DerivedData COMPILER_INDEX_STORE_ENABLE=NO DISABLE_MANUAL_TARGET_ORDER_BUILD_WARNING=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build",
+    "run:ios:spm": "sh -c 'set -e; yarn build:ios:spm; simulator=\"${IOS_SIMULATOR:-iPhone 17}\"; xcrun simctl boot \"$simulator\" 2>/dev/null || true; xcrun simctl bootstatus \"$simulator\" -b; open -a Simulator; xcrun simctl install \"$simulator\" ios/build/DerivedData/Build/Products/Debug-iphonesimulator/DocumentScannerExample.app; xcrun simctl launch \"$simulator\" preeternal.scanner.example'"
   },
   "dependencies": {
-    "@react-native-documents/picker": "^12.0.1",
-    "react": "19.2.3",
-    "react-native": "0.85.0",
-    "react-native-image-picker": "^8.2.1",
-    "react-native-safe-area-context": "^5.7.0"
+    "@react-native-documents/picker": "^12.1.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-image-picker": "patch:react-native-image-picker@npm%3A8.3.1#~/.yarn/patches/react-native-image-picker-npm-8.3.1-6ba9fb0429.patch",
+    "react-native-safe-area-context": "^5.11.1"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
     "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^7.25.0",
-    "@react-native-community/cli": "20.1.0",
-    "@react-native-community/cli-platform-android": "20.1.0",
-    "@react-native-community/cli-platform-ios": "20.1.0",
-    "@react-native/babel-preset": "0.85.0",
-    "@react-native/jest-preset": "0.85.0",
-    "@react-native/metro-config": "0.85.0",
-    "@react-native/typescript-config": "0.85.0",
+    "@react-native-community/cli": "20.2.0",
+    "@react-native-community/cli-platform-android": "20.2.0",
+    "@react-native-community/cli-platform-ios": "20.2.0",
+    "@react-native/babel-preset": "0.88.1",
+    "@react-native/jest-preset": "0.88.1",
+    "@react-native/metro-config": "0.88.1",
+    "@react-native/typescript-config": "0.88.1",
     "@types/react": "^19.2.0",
-    "react-native-builder-bob": "^0.43.0",
+    "react-native-builder-bob": "^0.44.1",
     "react-native-monorepo-config": "^0.4.0"
   },
   "engines": {

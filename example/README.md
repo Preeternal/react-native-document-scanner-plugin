@@ -58,6 +58,53 @@ bundle exec pod install
 
 After adding/updating native picker dependencies (`@react-native-documents/picker`, `react-native-image-picker`), run pod install again.
 
+### Swift Package Manager
+
+The same example supports both CocoaPods and React Native 0.88's experimental
+Swift Package Manager integration. Run the `yarn example ...` commands below
+from the repository root, after installing the dependencies described above.
+
+Switch the example from CocoaPods to SwiftPM:
+
+```bash
+yarn example spm:setup
+```
+
+This script runs `bundle exec pod deintegrate` followed by
+`npx react-native spm add --yes` from `example/ios`. These are the same steps
+described in the [library installation guide](../README.md#swift-package-manager-react-native-088).
+The Podfile is preserved so you can switch back. Do not run `pod install` while
+the example uses SwiftPM.
+
+Build or run the SwiftPM variant:
+
+```bash
+yarn example build:ios:spm
+yarn example run:ios:spm
+```
+
+Both commands refresh the integration before building the `.xcodeproj`.
+To refresh it separately after changing React Native or native dependencies:
+
+```bash
+yarn example spm:update
+```
+
+To return to CocoaPods, run from the repository root:
+
+```bash
+cd example/ios
+npx react-native spm deinit
+bundle exec pod install
+cd ../..
+yarn example ios
+```
+
+CocoaPods uses the `.xcworkspace`. This repository keeps CocoaPods as the default;
+keep a local SwiftPM conversion out of commits unless intentionally changing
+that default. Apps that adopt SwiftPM permanently should commit the project,
+`.spm-injected.json` and `ReactNativeSPM/` as described in the installation guide.
+
 ## Android analysis feature flags
 
 `example/android/gradle.properties` sets:

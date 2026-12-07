@@ -31,6 +31,18 @@ export default defineConfig([
     },
   },
   {
-    ignores: ['eslint.config.mjs', 'node_modules/', 'lib/', 'coverage/'],
+    ignores: [
+      'eslint.config.mjs',
+      'node_modules/',
+      'lib/',
+      'example/dist/',
+      'coverage/',
+      '.nyc_output/',
+      'android/build/',
+      'android/.cxx/',
+      'example/android/build/',
+      'example/android/app/build/',
+      'example/ios/build/',
+    ],
   },
 ]);
