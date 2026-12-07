@@ -99,11 +99,11 @@ To migrate an app once:
 
 ```bash
 cd ios
-npx react-native spm deinit
+npx react-native spm add --deintegrate --yes
 ```
 
-After a fresh clone or in CI, initialize the generated SwiftPM workspace before
-building:
+For an app whose Xcode project is already migrated to SwiftPM, initialize or
+refresh the generated workspace after a fresh clone or in CI before building:
 
 ```bash
 cd ios

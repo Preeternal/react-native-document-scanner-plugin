@@ -2,19 +2,19 @@
 
 ---
 
-## v0.4.4 (Unreleased) — React Native 0.88.1 & Modern Toolchain
+## v0.4.4 (Unreleased) — AGP 9 & React Native 0.88.1
 
-### Changed
+### Android / AGP
 
-- Updated the React Native library template and main example to React Native `0.88.1` / React `19.3`.
-- Removed the separate SwiftPM example; the main example now supports both CocoaPods and Swift Package Manager.
-- Updated the Android example to the RN `0.88.1` toolchain with AGP 9 built-in Kotlin and the modern Android DSL, while preserving AGP 8 compatibility.
+- Added Kotlin source-set registration for optional barcode/OCR features with AGP 9 built-in Kotlin.
+- Removed hard-coded AGP/Kotlin pins from the library and enabled the modern Android DSL in the example, while preserving AGP 8 compatibility.
 
-### Template, CI & tooling
+### Template & example
 
-- Refreshed development dependencies and Yarn tooling to match the latest library template.
-- Added CI coverage for Android feature variants and both iOS dependency managers.
-- Removed hard-coded AGP/Kotlin pins from the library Android configuration.
+- Updated to the latest React Native library template with React Native `0.88.1` / React `19.3` and refreshed dependencies.
+- Replaced the separate SwiftPM example with a single example supporting both CocoaPods and Swift Package Manager, and updated CI accordingly.
+
+---
 
 ## v0.4.3 — SwiftPM setup fixes
 
