@@ -2,7 +2,7 @@
 
 ---
 
-## v0.4.5 (Unreleased) — AGP 9 Kotlin compatibility
+## v0.4.5 — AGP 9 Kotlin compatibility
 
 ### Android / AGP
 
