@@ -80,29 +80,31 @@ yarn add @preeternal/react-native-document-scanner-plugin
    - `NSCameraUsageDescription`
 3. Choose the integration used by the app.
 
-#### CocoaPods (default)
+### CocoaPods
 
-React Native still selects CocoaPods by default. This library keeps its podspec,
-so existing apps and React Native versions before 0.88 continue to install it normally:
+For iOS apps that use CocoaPods, install the library's podspec as usual:
 
-```bash
-cd ios && bundle exec pod install && cd ..
+```sh
+cd ios && bundle exec pod install
 ```
 
-#### Swift Package Manager (React Native 0.88+)
+### Swift Package Manager (React Native 0.87+)
 
-The library also ships a self-managed `Package.swift`. React Native 0.88's
-SwiftPM app integration is experimental and opt-in; CocoaPods remains the
-default and supported production path.
+This library ships its own `Package.swift` and supports SwiftPM on iOS with
+React Native 0.87 and later. React Native's SwiftPM integration was an opt-in
+preview in 0.87 and 0.88. Starting with 0.89, new Community CLI apps on macOS
+use SwiftPM by default.
 
-The following commands are for an app that uses this library. For this
-repository's workspace commands, see the
+The commands below apply to React Native 0.88. For other versions, follow the
+[React Native 0.87 setup instructions](https://reactnative.dev/blog/2026/08/11/react-native-0.87#experimental-swift-package-manager-support-for-ios)
+or the [React Native 0.89 release notes](https://reactnative.dev/blog/2026/12/09/react-native-0.89).
+For this repository's workspace commands, see the
 [example's Swift Package Manager instructions](./example/README.md#swift-package-manager).
 
-To switch an existing CocoaPods app to SwiftPM, start from the app root:
+To switch an existing CocoaPods app to SwiftPM, run this from the app's
+`ios` directory:
 
-```bash
-cd ios
+```sh
 bundle exec pod deintegrate
 npx react-native spm add --yes
 ```
@@ -111,34 +113,33 @@ This removes CocoaPods integration from the Xcode project while preserving the
 Podfile for switching back. Do not run `pod install` while using SwiftPM.
 
 After a fresh clone of an already migrated app, or after changing React Native
-or native dependencies, run from `ios` to refresh the integration before building:
+or native dependencies, refresh the integration before building:
 
-```bash
+```sh
 npx react-native spm update --yes
 ```
 
-With React Native `0.88.1`, keep the migrated Xcode project, its
-`.spm-injected.json` marker and the generated `ios/ReactNativeSPM/` directory
-under version control in apps that use SwiftPM. `ReactNativeSPM/` contains
-required build settings and scripts; the packages under `ios/build/` are
-disposable build artifacts.
+With React Native `0.88`, apps that permanently adopt SwiftPM must commit the
+migrated Xcode project, its `.spm-injected.json` marker and the generated
+`ios/ReactNativeSPM/` directory. That directory contains required build settings
+and scripts; the packages under `ios/build/` are disposable build artifacts.
 
 To return to CocoaPods, run from the app's `ios` directory:
 
-```bash
+```sh
 npx react-native spm deinit
 bundle exec pod install
 ```
 
-If you previously migrated with `spm add --deintegrate`, restore the React
-Native integration in your Podfile before running `pod install`.
+If an older migration removed React Native integration from the Podfile,
+restore that integration before running `pod install`.
 
 SwiftPM builds use the `.xcodeproj`; CocoaPods builds use the `.xcworkspace`.
 The exact build/run command depends on the app.
 
-Every other native dependency in the app must also ship a compatible
-`Package.swift`, or have a reproducible manifest generated with
-`npx react-native spm scaffold` and persisted as a package patch.
+Every native dependency must have a compatible `Package.swift`. If a dependency
+does not provide one, generate it with `npx react-native spm scaffold` and keep
+the manifest in a package-manager patch.
 
 ### Android installation
 
