@@ -2,6 +2,15 @@
 
 ---
 
+## v0.4.5 (Unreleased) — AGP 9 Kotlin compatibility
+
+### Android / AGP
+
+- Fixed a Kotlin plugin conflict when an AGP 9 app opts out of built-in Kotlin
+  globally and enables it for the library module with `com.android.built-in-kotlin`.
+
+---
+
 ## v0.4.4 — AGP 9 & React Native 0.88.1
 
 ### Android / AGP
